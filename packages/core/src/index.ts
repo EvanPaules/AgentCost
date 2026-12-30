@@ -3,7 +3,7 @@ export type { Step, Report, BudgetAlertHandler, TrackerOptions } from "./AgentCo
 export { MODEL_PRICING } from "./models.js";
 export type { ModelPricing } from "./models.js";
 export { initProxy } from "./proxy.js";
-export { analyzeReport, formatReport, filterSteps, exportReport } from "./report.js";
+export { analyzeReport, formatReport, filterSteps, exportReport, exportCSV } from "./report.js";
 export type { ModelBreakdown, DetailedReport } from "./report.js";
 export { wrapAnthropic, wrapOllama, wrapOpenAI } from "./wrappers.js";
 export { compareModels, equivalentCost, formatComparison } from "./compare.js";

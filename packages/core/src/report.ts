@@ -114,3 +114,25 @@ export function filterSteps(
 export function exportReport(report: Report): string {
   return JSON.stringify(analyzeReport(report), null, 2);
 }
+
+function csvField(value: unknown): string {
+  if (value == null) return "";
+  const text = typeof value === "object" ? JSON.stringify(value) : String(value);
+  return /[",\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+}
+
+/** One row per step, with metadata columns in first-seen order. */
+export function exportCSV(report: Report): string {
+  const keys = [...new Set(report.steps.flatMap(step => Object.keys(step.meta ?? {})))];
+  const header = ["timestamp", "model", "input_tokens", "output_tokens", "cost",
+    ...keys.map(key => "meta." + key)];
+  const rows = [header.map(csvField).join(",")];
+  for (const step of report.steps) {
+    const { timestamp, model, inputTokens, outputTokens, cost, meta } = step;
+    const values = keys.map(key =>
+      meta && Object.prototype.hasOwnProperty.call(meta, key) ? meta[key] : undefined
+    );
+    rows.push([timestamp, model, inputTokens, outputTokens, cost, ...values].map(csvField).join(","));
+  }
+  return rows.join("\r\n");
+}

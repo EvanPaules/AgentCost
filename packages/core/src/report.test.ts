@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createTracker } from "./AgentCost.js";
-import { analyzeReport, formatReport, filterSteps, exportReport } from "./report.js";
+import { analyzeReport, formatReport, filterSteps, exportReport, exportCSV } from "./report.js";
 
 describe("analyzeReport", () => {
   it("groups costs by model and sorts by cost descending", () => {
@@ -81,5 +81,34 @@ describe("exportReport", () => {
     const parsed = JSON.parse(json);
     assert.ok(Array.isArray(parsed.byModel));
     assert.equal(parsed.byModel.length, 1);
+  });
+});
+
+describe("exportCSV", () => {
+  const header = "timestamp,model,input_tokens,output_tokens,cost";
+
+  it("keeps a header for empty reports", () => {
+    assert.equal(exportCSV(createTracker().getReport()), header);
+  });
+
+  it("aligns sparse metadata and keeps zero, false and a separate model field", () => {
+    const tracker = createTracker();
+    const a = tracker.track("gpt-4o", 1, 2, { retries: 0 });
+    const b = tracker.track("gpt-4o", 3, 4, { model: "planner", cached: false });
+    const c = tracker.track("gpt-4o", 5, 6);
+    assert.equal(exportCSV(tracker.getReport()), [
+      header + ",meta.retries,meta.model,meta.cached",
+      [a.timestamp, a.model, 1, 2, a.cost, 0, "", ""].join(","),
+      [b.timestamp, b.model, 3, 4, b.cost, "", "planner", false].join(","),
+      [c.timestamp, c.model, 5, 6, c.cost, "", "", ""].join(","),
+    ].join("\r\n"));
+  });
+
+  it("quotes headers and fields, including multiline text and nested data", () => {
+    const tracker = createTracker();
+    const step = tracker.track("gpt-4o", 0, 0, { "a,b": 'line 1\n"line 2"', info: { n: 1 } });
+    assert.equal(exportCSV(tracker.getReport()),
+      header + ',"meta.a,b",meta.info\r\n' +
+      step.timestamp + ',gpt-4o,0,0,0,"line 1\n""line 2""","{""n"":1}"');
   });
 });

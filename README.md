@@ -11,7 +11,7 @@ Know exactly what your LLM calls cost, find where you're overspending, and set b
 - **Auto-instrumentation**  - monkey-patch `fetch` to track calls with zero code changes (supports JSON, SSE, and Ollama NDJSON streams)
 - **SDK wrappers**  - wrap Anthropic, OpenAI, or Ollama clients directly for explicit tracking
 - **Budget alerts**  - get notified when spend crosses a threshold
-- **Rich reports**  - per-model breakdowns, percentage splits, formatted summaries, JSON export
+- **Rich reports**  - per-model breakdowns, percentage splits, formatted summaries, JSON and CSV export
 - **Custom pricing**  - add any model not in the built-in list
 - **Cross-model cost comparison**  - see what any run would have cost on GPT-4, Claude, Gemini, DeepSeek, and more
 
@@ -228,6 +228,10 @@ Wraps an SDK client to auto-track every API call. Ollama integrations typically 
 ### `analyzeReport(report)` / `formatReport(report)` / `exportReport(report)`
 
 Enrich, format, or serialize a report.
+
+### `exportCSV(report)`
+
+`exportCSV(tracker.getReport())` returns a CSV string with one row per step, in tracking order. The first columns are `timestamp` (Unix milliseconds), `model`, `input_tokens`, `output_tokens`, and `cost`. Metadata keys add columns such as `meta.agent` in first-seen order. Missing and null values are blank; nested objects and arrays are JSON. An empty report still includes the header.
 
 ### `compareModels(report, options?)` / `equivalentCost(report, model)` / `formatComparison(table)`
 
